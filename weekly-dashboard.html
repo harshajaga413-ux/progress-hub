@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weekly Tasks Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Weekly styles are in style.css to avoid conflicts -->
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="nav-content">
+                <h2 class="nav-brand">Progress Hub</h2>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <ul class="nav-links">
+                        <li><a href="index.html" class="nav-link">📋 Habits</a></li>
+                        <li><a href="gym-tracker.html" class="nav-link">💪 Gym Progress</a></li>
+                        <li><a href="nutrition.html" class="nav-link">🍎 Nutrition</a></li>
+                        <li><a href="weekly-dashboard.html" class="nav-link active">🗓 Weekly</a></li>
+                    </ul>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="user-info">User: <strong id="currentUsername">User</strong></span>
+                        <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <header class="header">
+            <h1>Weekly Tasks Dashboard</h1>
+            <p class="subtitle">Plan your weekly tasks - fill in what you need to do each day</p>
+        </header>
+
+        <section style="padding: 20px 30px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <label style="font-size: 0.95em; color: #666;">Week starting: <strong id="weekRange"></strong></label>
+                <button id="refreshBtn" class="btn-secondary">🔄 Refresh</button>
+            </div>
+
+            <div id="weekGrid" class="week-grid"></div>
+        </section>
+    </div>
+
+    <script src="cloud-sync.js"></script>
+    <script src="login-script.js"></script>
+    <script src="weekly-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Progress Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <h2 class="nav-brand">Progress Hub</h2>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <ul class="nav-links">
+                        <li><a href="index.html" class="nav-link">📋 Habits</a></li>
+                        <li><a href="gym-tracker.html" class="nav-link active">💪 Gym Progress</a></li>
+                        <li><a href="nutrition.html" class="nav-link">🍎 Nutrition</a></li>
+                        <li><a href="weekly-dashboard.html" class="nav-link">🗓 Weekly</a></li>
+                    </ul>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="user-info">User: <strong id="currentUsername">User</strong></span>
+                        <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <h1>Gym Progress Tracker</h1>
+            <p class="subtitle">Track your personal records and workout progress</p>
+        </header>
+
+        <!-- Dashboard Summary -->
+        <section class="dashboard">
+            <div class="gym-stats">
+                <div class="stat-box">
+                    <span class="stat-label">Total Exercises</span>
+                    <span class="stat-value" id="totalExercises">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Total Workouts Logged</span>
+                    <span class="stat-value" id="totalWorkouts">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">PRs Set</span>
+                    <span class="stat-value" id="totalPRs">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Most Active Day</span>
+                    <span class="stat-value" id="mostActiveDay">-</span>
+                </div>
+            </div>
+
+            <!-- Weekly Activity Chart -->
+            <div class="weekly-activity">
+                <h3>Weekly Workout Activity</h3>
+                <div class="week-bars">
+                    <div class="day-bar">
+                        <div class="day-name">Mon</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barMon"></div>
+                        </div>
+                        <div class="bar-count" id="countMon">0</div>
+                    </div>
+                    <div class="day-bar">
+                        <div class="day-name">Tue</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barTue"></div>
+                        </div>
+                        <div class="bar-count" id="countTue">0</div>
+                    </div>
+                    <div class="day-bar">
+                        <div class="day-name">Wed</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barWed"></div>
+                        </div>
+                        <div class="bar-count" id="countWed">0</div>
+                    </div>
+                    <div class="day-bar">
+                        <div class="day-name">Thu</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barThu"></div>
+                        </div>
+                        <div class="bar-count" id="countThu">0</div>
+                    </div>
+                    <div class="day-bar">
+                        <div class="day-name">Fri</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barFri"></div>
+                        </div>
+                        <div class="bar-count" id="countFri">0</div>
+                    </div>
+                    <div class="day-bar">
+                        <div class="day-name">Sat</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barSat"></div>
+                        </div>
+                        <div class="bar-count" id="countSat">0</div>
+                    </div>
+                    <div class="day-bar">
+                        <div class="day-name">Sun</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barSun"></div>
+                        </div>
+                        <div class="bar-count" id="countSun">0</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Exercise Section -->
+        <section class="gym-section">
+            <h3>Add New Exercise</h3>
+            <div class="exercise-input-group">
+                <input 
+                    type="text" 
+                    id="exerciseName" 
+                    placeholder="Exercise name (e.g., Dumbbell Press - Chest)" 
+                    class="gym-input"
+                    autocomplete="off"
+                >
+                <button id="addExerciseBtn" class="btn-add">Add Exercise</button>
+            </div>
+            <p style="font-size: 0.85em; color: #666; margin-top: 8px;">
+                💡 Format: <strong>Exercise Name - Category</strong> (e.g., "Barbell Curls - Biceps")
+            </p>
+        </section>
+
+        <!-- Exercises List -->
+        <section class="gym-section">
+            <h3>Select a Muscle Group</h3>
+            <div class="category-boxes" id="categoryBoxes"></div>
+        </section>
+
+        <!-- Exercises Detail Section (Hidden by default) -->
+        <section class="gym-section hidden" id="exercisesDetailSection">
+            <div class="detail-header">
+                <button class="btn-back" id="backBtn">← Back</button>
+                <h3 id="categoryDetailTitle">Biceps Exercises</h3>
+            </div>
+            <div class="exercises-list-detail" id="exercisesListDetail"></div>
+        </section>
+
+        <!-- Log Workout Modal -->
+        <div id="logWorkoutModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="exerciseModalTitle">Log Workout</h2>
+                    <button id="closeWorkoutModal" class="modal-close">✕</button>
+                </div>
+                <div class="modal-body">
+                    <form id="workoutForm">
+                        <div class="form-group">
+                            <label for="workoutDate">Workout Date</label>
+                            <input type="date" id="workoutDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weight">Weight (kg/lbs)</label>
+                            <input type="number" id="weight" placeholder="Weight" required min="0" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="reps">Reps</label>
+                            <input type="number" id="reps" placeholder="Reps" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sets">Sets</label>
+                            <input type="number" id="sets" placeholder="Sets" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">Notes (optional)</label>
+                            <textarea id="notes" placeholder="How did you feel? Any notes?" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn-add" style="width: 100%;">Log Workout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise History Modal -->
+        <div id="exerciseHistoryModal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2 id="historyTitle">Exercise History</h2>
+                    <button id="closeHistoryModal" class="modal-close">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="exerciseHistoryContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <section class="gym-actions">
+            <button id="exportGymDataBtn" class="btn-secondary">Export Gym Data</button>
+            <button id="clearGymDataBtn" class="btn-danger-secondary">Clear All Gym Data</button>
+        </section>
+    </div>
+
+    <script src="cloud-sync.js"></script>
+    <script src="login-script.js"></script>
+    <script src="gym-script.js"></script>
+</body>
+</html>

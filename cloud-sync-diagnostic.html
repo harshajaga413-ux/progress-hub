@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Sync Diagnostic</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #34495e; margin-top: 30px; }
+        .card { 
+            background: white; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status { 
+            display: inline-block; 
+            padding: 8px 12px; 
+            border-radius: 4px; 
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .status-ok { background: #d4edda; color: #155724; border: 1px solid #28a745; }
+        .status-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .status-warning { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        
+        button { 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 4px; 
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+        }
+        button:hover { background: #2980b9; }
+        
+        .log {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        
+        .issue { 
+            background: #fff3cd; 
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .solution { 
+            background: #d4edda; 
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        code { 
+            background: #ecf0f1; 
+            padding: 2px 6px; 
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f9f9f9;
+            border-left: 3px solid #3498db;
+            position: relative;
+            padding-left: 25px;
+        }
+        
+        .checklist li:before {
+            content: "☐";
+            position: absolute;
+            left: 8px;
+            color: #3498db;
+        }
+        
+        .checklist li.done:before {
+            content: "☑";
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Cloud Sync Diagnostic Tool</h1>
+    
+    <div class="card">
+        <h2>System Status</h2>
+        <div id="status"></div>
+        <button onclick="runDiagnostics()">🔧 Run Diagnostics</button>
+        <button onclick="showAdvancedDebug()">🐛 Show Advanced Debug</button>
+    </div>
+    
+    <div class="card">
+        <h2>Common Issues & Solutions</h2>
+        <div id="issues"></div>
+    </div>
+    
+    <div class="card" id="advancedSection" style="display:none;">
+        <h2>Advanced Debug Info</h2>
+        <div class="log" id="debugLog"></div>
+    </div>
+
+    <!-- Load required scripts for cloud sync diagnostics -->
+    <script src="cloud-sync.js"></script>
+    <script src="login-script.js"></script>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        const issuesDiv = document.getElementById('issues');
+        const debugLog = document.getElementById('debugLog');
+        
+        function log(message) {
+            debugLog.textContent += message + '\n';
+            debugLog.scrollTop = debugLog.scrollHeight;
+        }
+        
+        function addStatus(title, result, details = '') {
+            const statusEl = document.createElement('div');
+            statusEl.style.marginBottom = '15px';
+            
+            const spanEl = document.createElement('span');
+            spanEl.className = `status ${result ? 'status-ok' : 'status-error'}`;
+            spanEl.textContent = result ? '✓ PASS' : '✗ FAIL';
+            
+            const titleEl = document.createElement('strong');
+            titleEl.textContent = title + ': ';
+            
+            statusEl.appendChild(titleEl);
+            statusEl.appendChild(spanEl);
+            
+            if (details) {
+                const detailsEL = document.createElement('div');
+                detailsEL.style.marginTop = '5px';
+                detailsEL.style.color = '#666';
+                detailsEL.textContent = details;
+                statusEl.appendChild(detailsEL);
+            }
+            
+            statusDiv.appendChild(statusEl);
+        }
+        
+        function addIssue(title, problem, solution) {
+            const issueEl = document.createElement('div');
+            
+            const titleEl = document.createElement('h3');
+            titleEl.textContent = '⚠ ' + title;
+            titleEl.style.marginTop = '0';
+            
+            const problemEl = document.createElement('div');
+            problemEl.className = 'issue';
+            problemEl.innerHTML = '<strong>Problem:</strong> ' + problem;
+            
+            const solutionEl = document.createElement('div');
+            solutionEl.className = 'solution';
+            solutionEl.innerHTML = '<strong>Solution:</strong> ' + solution;
+            
+            issueEl.appendChild(titleEl);
+            issueEl.appendChild(problemEl);
+            issueEl.appendChild(solutionEl);
+            
+            issuesDiv.appendChild(issueEl);
+        }
+        
+        async function runDiagnostics() {
+            statusDiv.innerHTML = '<p><strong>Running diagnostics...</strong></p>';
+            issuesDiv.innerHTML = '';
+            debugLog.textContent = '';
+            
+            // 1. Check if access via http
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            addStatus('Accessed via correct URL', isHttp && isLocalhost, 
+                `Current: ${window.location.origin}`);
+            log(`URL Scheme: ${window.location.protocol}`);
+            log(`Hostname: ${window.location.hostname}`);
+            
+            if (!isHttp || !isLocalhost) {
+                addIssue('Wrong Access Method',
+                    `You are accessing from: <code>${window.location.origin}</code><br>
+                    This is NOT the Flask server.`,
+                    `Close this page and go to: <code>http://localhost:8000/cloud-sync-test.html</code>`);
+            }
+            
+            // 2. Test server connectivity
+            log('\nTesting server...');
+            try {
+                const healthRes = await fetch('/api/health', { signal: AbortSignal.timeout(5000) });
+                const healthData = await healthRes.json();
+                addStatus('Server Connectivity', true, 'Server is responding');
+                log('✓ Server health check passed');
+            } catch (e) {
+                addStatus('Server Connectivity', false, 'Cannot reach server');
+                log('✗ Server health check failed: ' + e.message);
+                addIssue('Server Not Running',
+                    'The Flask backend server is not responding.',
+                    'Open a terminal and run: <code>python server.py</code><br>' +
+                    'Make sure you see: <code>Running on http://127.0.0.1:8000</code>');
+            }
+            
+            // 3. Check CloudSync loaded
+            log('\nChecking CloudSync...');
+            const hasCloudSync = typeof CloudSync !== 'undefined';
+            addStatus('CloudSync Loaded', hasCloudSync, hasCloudSync ? 'cloud-sync.js is loaded' : 'Not loaded');
+            log(hasCloudSync ? '✓ CloudSync object exists' : '✗ CloudSync not found');
+            
+            // 4. Check AuthSystem loaded
+            log('\nChecking AuthSystem...');
+            const hasAuthSystem = typeof AuthSystem !== 'undefined';
+            addStatus('AuthSystem Loaded', hasAuthSystem, hasAuthSystem ? 'login-script.js is loaded' : 'Not loaded');
+            log(hasAuthSystem ? '✓ AuthSystem object exists' : '✗ AuthSystem not found');
+            
+            // 5. Check if logged in
+            log('\nChecking authentication...');
+            if (hasAuthSystem) {
+                const currentUser = AuthSystem.getCurrentUser();
+                const isLoggedIn = currentUser !== null;
+                addStatus('User Logged In', isLoggedIn, 
+                    isLoggedIn ? `Logged in as: ${currentUser.username}` : 'Not logged in');
+                log(isLoggedIn ? `✓ Logged in as: ${currentUser.username}` : '✗ Not authenticated');
+                
+                if (isLoggedIn) {
+                    // 6. Test cloud APIs
+                    log('\nTesting cloud APIs...');
+                    
+                    // Test login endpoint
+                    try {
+                        const password = localStorage.getItem('progressHubPassword');
+                        const loginRes = await fetch('/api/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ 
+                                username: currentUser.username, 
+                                password: password 
+                            })
+                        });
+                        const loginData = await loginRes.json();
+                        addStatus('Server Recognizes User', loginData.success, 
+                            loginData.message || 'User verified');
+                        log(loginData.success ? '✓ User verified on server' : '✗ Login failed: ' + loginData.message);
+                    } catch (e) {
+                        log('✗ Login test error: ' + e.message);
+                    }
+                    
+                    // Test data retrieval
+                    try {
+                        const password = localStorage.getItem('progressHubPassword');
+                        const dataRes = await fetch('/api/sync', {
+                            method: 'GET',
+                            headers: {
+                                'X-Username': currentUser.username,
+                                'X-Password': password
+                            }
+                        });
+                        const data = await dataRes.json();
+                        const hasData = data.success && data.data && Object.keys(data.data).length > 0;
+                        addStatus('Cloud Data Exists', hasData, 
+                            hasData ? 'User has cloud data' : 'No cloud data found');
+                        log(hasData ? '✓ Cloud data retrieved' : '✗ No cloud data for user');
+                        
+                        if (hasData) {
+                            log(`  Modules with data:`);
+                            if (data.data.habitTrackerData) log(`  - habitTrackerData: ✓`);
+                            if (data.data.gymTrackerData) log(`  - gymTrackerData: ✓`);
+                            if (data.data.nutritionData) log(`  - nutritionData: ✓`);
+                            if (data.data.weeklyTasksV2) log(`  - weeklyTasksV2: ✓`);
+                        }
+                    } catch (e) {
+                        addStatus('Cloud Data Retrieval', false, 'Could not retrieve data');
+                        log('✗ Data retrieval error: ' + e.message);
+                    }
+                } else {
+                    addIssue('Not Logged In',
+                        'You must be logged in to test cloud sync.',
+                        'Go to: <code>http://localhost:8000/login.html</code><br>' +
+                        'Register or login first, then come back to this page.');
+                }
+            }
+            
+            log('\n=== Diagnostic Complete ===');
+        }
+        
+        function showAdvancedDebug() {
+            document.getElementById('advancedSection').style.display = 'block';
+            
+            log('=== ADVANCED DEBUG INFORMATION ===\n');
+            
+            log('Browser Info:');
+            log(`  User-Agent: ${navigator.userAgent}`);
+            log(`  Location: ${window.location.href}`);
+            log(`  Protocol: ${window.location.protocol}`);
+            log(`  Hostname: ${window.location.hostname}`);
+            log(`  Port: ${window.location.port}`);
+            
+            log('\nScript Objects:');
+            log(`  CloudSync: ${typeof CloudSync}`);
+            log(`  AuthSystem: ${typeof AuthSystem}`);
+            log(`  AppState: ${typeof AppState}`);
+            
+            log('\nLocalStorage Keys:');
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const valuePreview = localStorage.getItem(key).substring(0, 50);
+                log(`  ${key}: ${valuePreview}...`);
+            }
+            
+            log('\nConsole logs from page load:');
+            log('(Check browser DevTools Console for [CloudSync] messages)');
+            
+            if (typeof CloudSync !== 'undefined') {
+                log('\nCloudSync.API_BASE: ' + CloudSync.API_BASE);
+                log('CloudSync.SYNC_INTERVAL: ' + CloudSync.SYNC_INTERVAL);
+                log('CloudSync.DEBUG: ' + CloudSync.DEBUG);
+            }
+        }
+        
+        // Auto-run on load
+        window.addEventListener('load', runDiagnostics);
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nutrition Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="nav-content">
+                <h2 class="nav-brand">Progress Hub</h2>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <ul class="nav-links">
+                        <li><a href="index.html" class="nav-link">📋 Habits</a></li>
+                        <li><a href="gym-tracker.html" class="nav-link">💪 Gym Progress</a></li>
+                        <li><a href="nutrition.html" class="nav-link active">🍎 Nutrition</a></li>
+                        <li><a href="weekly-dashboard.html" class="nav-link">🗓 Weekly</a></li>
+                    </ul>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="user-info">User: <strong id="currentUsername">User</strong></span>
+                        <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <header class="header">
+            <h1>Daily Calories Tracker</h1>
+            <p class="subtitle">Track daily calories, macronutrients (carbs, fat, protein, fiber) and body weight</p>
+        </header>
+
+        <section class="dashboard">
+            <div class="gym-stats nutrition-stats">
+                <div class="stat-box">
+                    <span class="stat-label">Calories Today</span>
+                    <span class="stat-value" id="caloriesToday">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Carbs Today (g)</span>
+                    <span class="stat-value" id="carbsToday">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Fat Today (g)</span>
+                    <span class="stat-value" id="fatToday">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Protein Today (g)</span>
+                    <span class="stat-value" id="proteinToday">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Fiber Today (g)</span>
+                    <span class="stat-value" id="fiberToday">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Latest Weight (kg)</span>
+                    <span class="stat-value" id="latestWeight">-</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="gym-section">
+            <h3>Add Daily Food Entry</h3>
+            <div class="nutrition-inputs">
+                <input type="date" id="foodDate" class="gym-input">
+                <input type="number" id="foodCalories" class="gym-input" placeholder="Calories" min="0">
+                <input type="number" id="foodCarbs" class="gym-input" placeholder="Carbs (g)" min="0">
+                <input type="number" id="foodFat" class="gym-input" placeholder="Fat (g)" min="0">
+                <input type="number" id="foodProtein" class="gym-input" placeholder="Protein (g)" min="0">
+                <input type="number" id="foodFiber" class="gym-input" placeholder="Fiber (g)" min="0">
+                <input type="text" id="foodNotes" class="gym-input" placeholder="Notes (optional)">
+                <button id="addFoodBtn" class="btn-add">Add Food</button>
+            </div>
+        </section>
+
+        <section class="gym-section">
+            <h3>Weight Log</h3>
+            <div class="nutrition-inputs">
+                <input type="date" id="weightDate" class="gym-input">
+                <input type="number" id="weightValue" class="gym-input" placeholder="Weight (kg)" step="0.1">
+                <input type="text" id="weightNotes" class="gym-input" placeholder="Notes (optional)">
+                <button id="addWeightBtn" class="btn-add">Add Weight</button>
+            </div>
+        </section>
+
+        <section class="gym-section">
+            <h3>Today's Entries</h3>
+            <div id="todayEntries" class="entry-list">
+                <!-- Today's food entries will appear here -->
+            </div>
+        </section>
+
+        <section class="gym-section">
+            <h3>Weight History</h3>
+            <div id="weightHistory" class="entry-list">
+                <!-- weight history -->
+            </div>
+        </section>
+
+        <section class="gym-section">
+            <h3>Export / Clear</h3>
+            <div style="display:flex; gap:12px;">
+                <button id="exportNutritionBtn" class="btn-add">Export Nutrition Data</button>
+                <button id="clearNutritionBtn" class="btn-add">Clear Nutrition Data</button>
+            </div>
+        </section>
+
+    </div>
+
+<script src="cloud-sync.js"></script>
+<script src="login-script.js"></script>
+<script src="nutrition-script.js"></script>
+</body>
+</html>

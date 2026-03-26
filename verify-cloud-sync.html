@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Sync Verification</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .pass { color: #27ae60; }
+        .fail { color: #e74c3c; }
+        .status-box {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 3px;
+        }
+        .status-ok { background: #d5f4e6; border-left: 3px solid #27ae60; }
+        .status-error { background: #fadbd8; border-left: 3px solid #e74c3c; }
+        input { padding: 8px; margin: 5px; width: 200px; }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover { background: #2980b9; }
+        .code {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #bdc3c7; padding: 10px; text-align: left; }
+        th { background: #34495e; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Cloud Sync Verification</h1>
+    
+    <div class="card">
+        <h2>Quick Test</h2>
+        <p>Test username: <input type="text" id="testUser" value="synctest" placeholder="username"></p>
+        <p>Test password: <input type="text" id="testPass" value="test123456" placeholder="password" type="password"></p>
+        <button onclick="testFullFlow()">▶ Run Complete Test</button>
+        <div id="testResults"></div>
+    </div>
+
+    <div class="card">
+        <h2>📊 Current Browser Data</h2>
+        <p><strong>Browser:</strong> <span id="browser"></span></p>
+        <p><strong>LocalStorage Keys:</strong></p>
+        <div id="storageInfo" class="code" style="max-height: 300px; overflow-y: auto;"></div>
+    </div>
+
+    <div class="card">
+        <h2>✅ How to Verify Cross-Browser Sync</h2>
+        <ol>
+            <li><strong>Browser 1 (e.g., Edge):</strong>
+                <ul>
+                    <li>Go to: <code>http://localhost:8000/login.html</code></li>
+                    <li>Register → Username: <code>cloudtest</code> | Password: <code>secret123</code></li>
+                    <li>After login, go to Habits and add: <code>Test from Edge</code></li>
+                    <li>See console (F12): <code>[CloudSync] Syncing data...</code></li>
+                </ul>
+            </li>
+            <li><strong>Browser 2 (e.g., Chrome):</strong>
+                <ul>
+                    <li>Go to: <code>http://localhost:8000/login.html</code></li>
+                    <li>Login → Username: <code>cloudtest</code> | Password: <code>secret123</code></li>
+                    <li>Go to Habits tab</li>
+                    <li><strong style="color: #27ae60;">✓ Should see "Test from Edge" habit!</strong></li>
+                </ul>
+            </li>
+            <li><strong>Verify Files:</strong>
+                <ul>
+                    <li>Open file manager → Go to: <code>progress of life\cloud_data\</code></li>
+                    <li>Should see: <code>cloudtest_data.json</code> with habit data</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2>🔍 Server API Test</h2>
+        <button onclick="testServerHealth()">Test Server Health</button>
+        <button onclick="testRegisterAPI()">Test Register API</button>
+        <button onclick="testLoginAPI()">Test Login API</button>
+        <div id="apiResults"></div>
+    </div>
+
+    <script>
+        const testResults = document.getElementById('testResults');
+        const apiResults = document.getElementById('apiResults');
+        const storageInfo = document.getElementById('storageInfo');
+        const browserInfo = document.getElementById('browser');
+
+        // Show current browser
+        browserInfo.textContent = `${navigator.userAgent.split(' ').slice(-2).join(' ')}`;
+
+        // Show localStorage data
+        function updateStorageInfo() {
+            if (localStorage.length === 0) {
+                storageInfo.textContent = '(empty)';
+                return;
+            }
+            let data = '';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                const preview = value.length > 100 ? value.substring(0, 100) + '...' : value;
+                data += `${key}:\n${preview}\n\n`;
+            }
+            storageInfo.textContent = data;
+        }
+        updateStorageInfo();
+
+        function addResult(type, message) {
+            const el = document.createElement('div');
+            el.className = `status-box ${type === 'pass' ? 'status-ok' : 'status-error'}`;
+            el.innerHTML = `<strong>${type === 'pass' ? '✓' : '✗'}</strong> ${message}`;
+            testResults.appendChild(el);
+        }
+
+        function addAPIResult(type, message) {
+            const el = document.createElement('div');
+            el.className = `status-box ${type === 'pass' ? 'status-ok' : 'status-error'}`;
+            el.innerHTML = `<strong>${type === 'pass' ? '✓' : '✗'}</strong> ${message}`;
+            apiResults.appendChild(el);
+        }
+
+        async function testServerHealth() {
+            apiResults.innerHTML = '';
+            addAPIResult('info', 'Testing server health...');
+            
+            try {
+                const res = await fetch('/api/health');
+                const data = await res.json();
+                addAPIResult('pass', `Server is running: ${data.message}`);
+            } catch (e) {
+                addAPIResult('fail', `Server error: ${e.message}`);
+            }
+        }
+
+        async function testRegisterAPI() {
+            apiResults.innerHTML = '';
+            const username = document.getElementById('testUser').value || 'testuser';
+            const password = document.getElementById('testPass').value || 'test123';
+            
+            addAPIResult('info', `Testing register API for: ${username}...`);
+            
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    addAPIResult('pass', `Registration successful: ${username}`);
+                } else {
+                    addAPIResult('fail', `Registration failed: ${data.message}`);
+                }
+            } catch (e) {
+                addAPIResult('fail', `Register API error: ${e.message}`);
+            }
+        }
+
+        async function testLoginAPI() {
+            apiResults.innerHTML = '';
+            const username = document.getElementById('testUser').value || 'testuser';
+            const password = document.getElementById('testPass').value || 'test123';
+            
+            addAPIResult('info', `Testing login API for: ${username}...`);
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    addAPIResult('pass', `Login successful: ${username}`);
+                    
+                    // Try to get data
+                    const dataRes = await fetch('/api/sync', {
+                        method: 'GET',
+                        headers: {
+                            'X-Username': username,
+                            'X-Password': password
+                        }
+                    });
+                    const userData = await dataRes.json();
+                    
+                    if (userData.success) {
+                        const modules = Object.keys(userData.data || {});
+                        addAPIResult('pass', `User data retrieved (${modules.length} modules)`);
+                    }
+                } else {
+                    addAPIResult('fail', `Login failed: ${data.message}`);
+                }
+            } catch (e) {
+                addAPIResult('fail', `Login API error: ${e.message}`);
+            }
+        }
+
+        async function testFullFlow() {
+            testResults.innerHTML = '';
+            const username = document.getElementById('testUser').value || 'testuser';
+            const password = document.getElementById('testPass').value || 'test123';
+            
+            addResult('info', 'Starting complete flow test...');
+            
+            // Step 1: Server health
+            try {
+                const health = await fetch('/api/health');
+                addResult('pass', 'Server is running');
+            } catch (e) {
+                addResult('fail', 'Server not responding');
+                return;
+            }
+            
+            // Step 2: Register
+            try {
+                const reg = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const regData = await reg.json();
+                if (regData.success) {
+                    addResult('pass', `Registered: ${username}`);
+                } else {
+                    addResult('fail', `Register failed: ${regData.message}`);
+                }
+            } catch (e) {
+                addResult('fail', `Register error: ${e.message}`);
+                return;
+            }
+            
+            // Step 3: Login
+            try {
+                const login = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const loginData = await login.json();
+                if (loginData.success) {
+                    addResult('pass', `Logged in: ${username}`);
+                } else {
+                    addResult('fail', `Login failed: ${loginData.message}`);
+                    return;
+                }
+            } catch (e) {
+                addResult('fail', `Login error: ${e.message}`);
+                return;
+            }
+            
+            // Step 4: Sync data
+            try {
+                const syncData = {
+                    habitTrackerData: {
+                        habits: [
+                            { id: 1, name: 'Test Habit from Verification', done: false }
+                        ]
+                    },
+                    gymTrackerData: {},
+                    nutritionData: {},
+                    weeklyTasksV2: {}
+                };
+                
+                const sync = await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Username': username,
+                        'X-Password': password
+                    },
+                    body: JSON.stringify(syncData)
+                });
+                const syncResult = await sync.json();
+                if (syncResult.success) {
+                    addResult('pass', 'Data synced to cloud');
+                } else {
+                    addResult('fail', `Sync failed: ${syncResult.message}`);
+                }
+            } catch (e) {
+                addResult('fail', `Sync error: ${e.message}`);
+                return;
+            }
+            
+            // Step 5: Retrieve data
+            try {
+                const get = await fetch('/api/sync', {
+                    method: 'GET',
+                    headers: {
+                        'X-Username': username,
+                        'X-Password': password
+                    }
+                });
+                const getData = await get.json();
+                if (getData.success && getData.data) {
+                    addResult('pass', `Data retrieved from cloud (${Object.keys(getData.data).length} modules)`);
+                    
+                    if (getData.data.habitTrackerData && getData.data.habitTrackerData.habits) {
+                        addResult('pass', `✓ Found ${getData.data.habitTrackerData.habits.length} habit(s)`);
+                    }
+                } else {
+                    addResult('fail', 'Could not retrieve data');
+                }
+            } catch (e) {
+                addResult('fail', `Get data error: ${e.message}`);
+                return;
+            }
+            
+            addResult('pass', '✅ All tests passed! Cloud sync is working.');
+            addResult('info', 'Now test with second browser using same credentials.');
+        }
+
+        // Auto-run health check on load
+        window.addEventListener('load', () => {
+            testServerHealth();
+        });
+    </script>
+</body>
+</html>

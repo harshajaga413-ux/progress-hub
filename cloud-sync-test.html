@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Sync Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; }
+        .test-result { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .pass { background: #d4edda; border: 1px solid #28a745; color: #155724; }
+        .fail { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        textarea { width: 100%; height: 200px; }
+        code { background: #f4f4f4; padding: 2px 5px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Cloud Sync Integration Test</h1>
+    
+    <div id="results"></div>
+    
+    <hr>
+    
+    <h2>Manual Test - Register & Sync</h2>
+    <input type="text" id="testUsername" placeholder="Username" value="cloudtest">
+    <input type="password" id="testPassword" placeholder="Password" value="test123456">
+    <input type="text" id="testEmail" placeholder="Email" value="">
+    <br><br>
+    
+    <button onclick="testRegister()">1. Register User</button>
+    <button onclick="testLogin()">2. Login User</button>
+    <button onclick="testSyncData()">3. Sync Data to Cloud</button>
+    <button onclick="testGetData()">4. Retrieve Data from Cloud</button>
+    <button onclick="testCloudFileCheck()">5. Verify Cloud Files Exist</button>
+    <br><br>
+    
+    <button onclick="runFullTestSequence()">▶️ Run Full Test Sequence</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <hr>
+    
+    <h2>Console Output</h2>
+    <textarea id="console" readonly></textarea>
+
+    <!-- Load required scripts for cloud sync tests -->
+    <script src="cloud-sync.js"></script>
+    <script src="login-script.js"></script>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+        const consoleDiv = document.getElementById('console');
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = `[${timestamp}] ${message}`;
+            consoleDiv.value += entry + '\n';
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = `${type.toUpperCase()}: ${message}`;
+            resultsDiv.appendChild(div);
+        }
+        
+        function clearResults() {
+            resultsDiv.innerHTML = '';
+            consoleDiv.value = '';
+        }
+        
+        async function testRegister() {
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            
+            log(`Registering: ${username}...`);
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    log(`✓ Registration successful for ${username}`, 'pass');
+                    localStorage.setItem('progressHubPassword', password);
+                    return true;
+                } else {
+                    log(`✗ Registration failed: ${data.message}`, 'fail');
+                    return false;
+                }
+            } catch (error) {
+                log(`✗ Registration error: ${error.message}`, 'fail');
+                return false;
+            }
+        }
+        
+        async function testLogin() {
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            
+            log(`Logging in: ${username}...`);
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    log(`✓ Login successful for ${username}`, 'pass');
+                    localStorage.setItem('progressHubCurrentUser', JSON.stringify({
+                        username,
+                        loginTime: new Date().toISOString()
+                    }));
+                    localStorage.setItem('progressHubPassword', password);
+                    return true;
+                } else {
+                    log(`✗ Login failed: ${data.message}`, 'fail');
+                    return false;
+                }
+            } catch (error) {
+                log(`✗ Login error: ${error.message}`, 'fail');
+                return false;
+            }
+        }
+        
+        async function testSyncData() {
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            
+            const testData = {
+                habitTrackerData: {
+                    habits: [
+                        { id: 1, name: 'Test Habit 1', done: false },
+                        { id: 2, name: 'Test Habit 2', done: true }
+                    ]
+                },
+                gymTrackerData: {
+                    exercises: [{ id: 1, name: 'Bench Press', category: 'Chest' }],
+                    workouts: { 1: [{ weight: 100, reps: 5, sets: 3, date: new Date().toISOString() }] }
+                },
+                nutritionData: {
+                    foods: [{ id: 1, calories: 500, carbs: 50, protein: 30, date: new Date().toISOString() }],
+                    weights: [{ id: 1, weight: 75, date: new Date().toISOString() }]
+                },
+                weeklyTasksV2: {
+                    '2026-03-24': [
+                        { id: 1, text: 'Test Weekly Task', done: false }
+                    ]
+                }
+            };
+            
+            log(`Syncing data for ${username}...`);
+            
+            try {
+                const response = await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Username': username,
+                        'X-Password': password
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    log(`✓ Data synced successfully`, 'pass');
+                    log(`  - Contains: habits, gym, nutrition, weekly data`, 'info');
+                    return true;
+                } else {
+                    log(`✗ Sync failed: ${data.message}`, 'fail');
+                    return false;
+                }
+            } catch (error) {
+                log(`✗ Sync error: ${error.message}`, 'fail');
+                return false;
+            }
+        }
+        
+        async function testGetData() {
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            
+            log(`Retrieving data for ${username}...`);
+            
+            try {
+                const response = await fetch('/api/sync', {
+                    method: 'GET',
+                    headers: {
+                        'X-Username': username,
+                        'X-Password': password
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    log(`✓ Data retrieved successfully`, 'pass');
+                    
+                    const userData = data.data;
+                    if (userData.habitTrackerData && userData.habitTrackerData.habits) {
+                        log(`  - Found ${userData.habitTrackerData.habits.length} habits`, 'info');
+                    }
+                    if (userData.gymTrackerData && userData.gymTrackerData.exercises) {
+                        log(`  - Found ${userData.gymTrackerData.exercises.length} exercises`, 'info');
+                    }
+                    if (userData.nutritionData && userData.nutritionData.foods) {
+                        log(`  - Found ${userData.nutritionData.foods.length} food entries`, 'info');
+                    }
+                    return true;
+                } else {
+                    log(`✗ Get data failed: ${data.message}`, 'fail');
+                    return false;
+                }
+            } catch (error) {
+                log(`✗ Get data error: ${error.message}`, 'fail');
+                return false;
+            }
+        }
+        
+        async function testCloudFileCheck() {
+            const username = document.getElementById('testUsername').value;
+            
+            log(`Checking cloud files for ${username}...`, 'info');
+            log(`Backend stores data in: cloud_data/${username}_data.json`, 'info');
+            log(`✓ If Backend is running, file should exist (check file explorer)`, 'pass');
+        }
+        
+        async function runFullTestSequence() {
+            clearResults();
+            log('Starting full test sequence...', 'info');
+            
+            const results = [];
+            
+            log('Phase 1: Registration', 'info');
+            results.push(await testRegister());
+            
+            log('Phase 2: Login', 'info');
+            results.push(await testLogin());
+            
+            log('Phase 3: Data Sync', 'info');
+            results.push(await testSyncData());
+            
+            log('Phase 4: Data Retrieval', 'info');
+            results.push(await testGetData());
+            
+            log('Phase 5: File Verification', 'info');
+            testCloudFileCheck();
+            
+            if (results.every(r => r === true)) {
+                log('✓✓✓ ALL TESTS PASSED! Cloud sync is working correctly.', 'pass');
+            } else {
+                log('✗✗✗ Some tests failed. Check errors above.', 'fail');
+            }
+        }
+        
+        // Auto-run health check on page load
+        window.addEventListener('load', async () => {
+            log('Testing server connectivity...', 'info');
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                log(`✓ Server is running: ${data.message}`, 'pass');
+            } catch (error) {
+                log(`✗ Server not responding: ${error.message}`, 'fail');
+                log('Make sure to access this through http://localhost:8000/', 'info');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Hub - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <h1>Progress Hub</h1>
+                <p>Track Your Life, Build Your Future</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        placeholder="Enter your username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <button type="submit" class="btn-login">Login</button>
+
+                <div class="form-toggle">
+                    <p>Don't have an account? <a href="#" id="toggleSignup">Create one</a></p>
+                </div>
+            </form>
+
+            <!-- Signup Form (Hidden by default) -->
+            <form id="signupForm" class="login-form hidden">
+                <div class="form-group">
+                    <label for="signupUsername">Username</label>
+                    <input 
+                        type="text" 
+                        id="signupUsername" 
+                        placeholder="Choose a username"
+                        required
+                        minlength="3"
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input 
+                        type="password" 
+                        id="signupPassword" 
+                        placeholder="Choose a password"
+                        required
+                        minlength="6"
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPasswordConfirm">Confirm Password</label>
+                    <input 
+                        type="password" 
+                        id="signupPasswordConfirm" 
+                        placeholder="Confirm your password"
+                        required
+                        minlength="6"
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <button type="submit" class="btn-login">Create Account</button>
+
+                <div class="form-toggle">
+                    <p>Already have an account? <a href="#" id="toggleLogin">Login here</a></p>
+                </div>
+            </form>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message hidden"></div>
+
+            <!-- Success Message -->
+            <div id="successMessage" class="success-message hidden"></div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="login-info">
+            <h3>Features:</h3>
+            <ul>
+                <li>✅ Track daily habits with ease</li>
+                <li>💪 Monitor gym progress & PRs</li>
+                <li>📊 View your complete history</li>
+                <li>🔒 Secure login system</li>
+                <li>📱 Access from any device</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="cloud-sync.js"></script>
+    <script src="login-script.js"></script>
+</body>
+</html>

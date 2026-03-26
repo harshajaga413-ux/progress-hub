@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Habit Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <h2 class="nav-brand">Progress Hub</h2>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <ul class="nav-links">
+                        <li><a href="index.html" class="nav-link active">📋 Habits</a></li>
+                        <li><a href="gym-tracker.html" class="nav-link">💪 Gym Progress</a></li>
+                        <li><a href="nutrition.html" class="nav-link">🍎 Nutrition</a></li>
+                        <li><a href="weekly-dashboard.html" class="nav-link">🗓 Weekly</a></li>
+                    </ul>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="user-info">User: <strong id="currentUsername">User</strong></span>
+                        <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <h1>Daily Habit Tracker</h1>
+            <p class="subtitle">Track your daily habits and build a better you</p>
+        </header>
+
+        <!-- Dashboard Summary -->
+        <section class="dashboard">
+            <div class="month-selector">
+                <button id="prevMonth" class="month-btn">← Previous</button>
+                <h2 id="monthTitle">February 2026</h2>
+                <button id="nextMonth" class="month-btn">Next →</button>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-card">
+                    <div class="progress-stat">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" id="completedCount">0</span>
+                    </div>
+                </div>
+                <div class="progress-card">
+                    <div class="progress-stat">
+                        <span class="stat-label">Not Done</span>
+                        <span class="stat-value" id="notDoneCount">0</span>
+                    </div>
+                </div>
+                <div class="progress-card">
+                    <div class="progress-stat">
+                        <span class="stat-label">Overall Progress</span>
+                        <span class="stat-value" id="progressPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Habit Management Section -->
+        <section class="habit-management">
+            <h3>Manage Habits</h3>
+            <div class="habit-input-group">
+                <input 
+                    type="text" 
+                    id="habitInput" 
+                    placeholder="Add a new habit..." 
+                    class="habit-input"
+                    autocomplete="off"
+                >
+                <button id="addHabitBtn" class="btn-add">Add Habit</button>
+            </div>
+            <div class="habits-list" id="habitsList"></div>
+        </section>
+
+        <!-- Tracker Table Section -->
+        <section class="tracker-section">
+            <h3>Monthly Habit Tracker</h3>
+            <div class="table-wrapper">
+                <table class="habit-table" id="trackerTable">
+                    <thead>
+                        <tr id="headerRow">
+                            <th class="habit-col">Habit</th>
+                            <!-- Days will be populated by JavaScript -->
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Habit rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="actions">
+            <button id="resetMonthBtn" class="btn-danger">Reset Month</button>
+            <button id="viewHistoryBtn" class="btn-secondary">View History</button>
+            <button id="exportDataBtn" class="btn-secondary">Export Data</button>
+            <button id="clearAllBtn" class="btn-danger-secondary">Clear All Data</button>
+        </section>
+
+        <!-- History Modal -->
+        <div id="historyModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Data History</h2>
+                    <button id="closeHistoryBtn" class="modal-close">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="historyList" class="history-list"></div>
+                    <div id="noHistory" class="no-history">
+                        No history records available yet. Start tracking to build your history!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Month History Modal -->
+        <div id="monthHistoryModal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2 id="historyMonthTitle">Month Details</h2>
+                    <button id="closeMonthHistoryBtn" class="modal-close">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="monthHistoryContent" class="month-history-content"></div>
+                </div>
+            </div>
+        </div>
+
+    <script src="cloud-sync.js"></script>
+    <script src="login-script.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
